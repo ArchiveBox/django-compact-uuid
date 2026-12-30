@@ -50,4 +50,4 @@ Invoice.objects.filter(id__suffix=suffix)
 
 ![Finding Home at /home/ from the last 12 digits of its translation key](docs/images/suffix.png)
 
-[Django UUIDField](https://docs.djangoproject.com/en/5.2/ref/models/fields/#uuidfield) · [ArchiveBox models](https://github.com/ArchiveBox/ArchiveBox/blob/dev/archivebox/base_models/models.py) · uuid7 ([PyPI](https://pypi.org/project/uuid7/), [GitHub](https://github.com/stevesimmons/uuid7))
+[Django UUIDField](https://docs.djangoproject.com/en/5.2/ref/models/fields/#uuidfield) · uuid7 ([PyPI](https://pypi.org/project/uuid7/), [GitHub](https://github.com/stevesimmons/uuid7))
