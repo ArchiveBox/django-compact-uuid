@@ -4,11 +4,12 @@
 ![Django 5.2+](https://img.shields.io/badge/Django-5.2%2B-0C4B33?logo=django&logoColor=white)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-306998?logo=python&logoColor=white)
 
-🔑 Display Django UUIDs as 32 hexadecimal digits without hyphens. The database still stores the same identifier.
+🔑 Generate **UUIDv7** primary keys for Django models and display them as 32 hexadecimal digits without hyphens. UUIDv7 puts the timestamp first, so IDs sort by time and still work with Django’s `UUIDField`.
 
-Use `value.hex` for a single string. `CompactUUIDField` applies the format automatically whenever a model’s UUID appears in a URL, template or log.
+![Generating a UUIDv7 and checking its version in the Django shell](docs/images/uuid7.png)
 
-![Comparing the Wagtail home page’s translation key with its compact form](docs/images/home.png)
+- **[UUIDv7 · RFC 9562 §5.7](https://www.rfc-editor.org/rfc/rfc9562.html#section-5.7)** stores Unix time in milliseconds in the first 48 bits of a 128-bit UUID.
+- **[ULID specification](https://github.com/ulid/spec)** describes an alternative time-sortable identifier with a shorter, 26-character Base32 representation.
 
 1. **Install**
 
@@ -27,18 +28,19 @@ Use `value.hex` for a single string. `CompactUUIDField` applies the format autom
        id = CompactUUIDField(primary_key=True, default=uuid7, editable=False)
    ```
 
-- `uuid7()` generates a UUID that starts with the creation time.
+- **Python 3.14+** · `uuid7()` uses [Python’s RFC 9562 generator](https://docs.python.org/3.14/library/uuid.html#uuid.uuid7).
+- **Python 3.11–3.13** · [uuid7](https://pypi.org/project/uuid7/) uses an earlier draft timestamp layout. IDs from the two generators can sort out of chronological order when mixed.
 - `compact_uuid(value)` accepts a UUID or a string with or without hyphens.
 - Django records `CompactUUIDField` as its built-in `UUIDField` in migrations.
 
 ```mermaid
 flowchart LR
-    A["uuid7()"] --> B["CompactUUID"]
+    A["uuid7() · UUIDv7"] --> B["CompactUUID"]
     B -->|str| C["32 hex digits"]
     B -->|UUIDField| D["Database UUID"]
 ```
 
-![Generating a UUID and checking its version in the Django shell](docs/images/uuid7.png)
+![A UUID displayed with and without hyphens compares equal](docs/images/home.png)
 
 On SQLite and PostgreSQL, importing the package adds the `__suffix` lookup to all Django UUID fields. It matches the final 12 hexadecimal digits. Multiple records can share a suffix.
 
@@ -48,4 +50,4 @@ Invoice.objects.filter(id__suffix=suffix)
 
 ![Finding Home at /home/ from the last 12 digits of its translation key](docs/images/suffix.png)
 
-[Django UUIDField](https://docs.djangoproject.com/en/5.2/ref/models/fields/#uuidfield) · [ArchiveBox models](https://github.com/ArchiveBox/ArchiveBox/blob/dev/archivebox/base_models/models.py) · uuid7 for Python < 3.14 ([PyPI](https://pypi.org/project/uuid7/), [GitHub](https://github.com/stevesimmons/uuid7))
+[Django UUIDField](https://docs.djangoproject.com/en/5.2/ref/models/fields/#uuidfield) · [ArchiveBox models](https://github.com/ArchiveBox/ArchiveBox/blob/dev/archivebox/base_models/models.py) · uuid7 ([PyPI](https://pypi.org/project/uuid7/), [GitHub](https://github.com/stevesimmons/uuid7))
