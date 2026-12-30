@@ -1,11 +1,22 @@
 # django-compact-uuid
 
-Generate UUIDv7 values and display them as 32 hexadecimal digits without hyphens. `CompactUUID` is a `uuid.UUID` subclass, so you can use the same value in Django queries and URLs.
+[![Tests](https://github.com/ArchiveBox/django-compact-uuid/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/ArchiveBox/django-compact-uuid/actions/workflows/tests.yml)
+![Django 5.2+](https://img.shields.io/badge/Django-5.2%2B-0C4B33?logo=django&logoColor=white)
+![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-306998?logo=python&logoColor=white)
+
+🔑 Generate UUIDv7 values and display them as 32 hexadecimal digits without hyphens. `CompactUUID` is a `uuid.UUID` subclass, so you can use the same value in Django queries and URLs.
 
 ![Generating and reading a compact UUIDv7 in the Django shell](docs/images/uuid7.png)
 
 ```sh
 uv add git+https://github.com/ArchiveBox/django-compact-uuid.git
+```
+
+```mermaid
+flowchart LR
+    A["uuid7()"] --> B["CompactUUID"]
+    B -->|str| C["32 hex digits"]
+    B -->|UUIDField| D["Database UUID"]
 ```
 
 Use `CompactUUIDField` in a model to get compact UUIDs back from the database. Django serializes the field as `django.db.models.UUIDField` in migrations.
