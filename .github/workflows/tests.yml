@@ -51,7 +51,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y xvfb xterm xauth xdotool fonts-dejavu-core imagemagick
           mkdir screenshots
-          uv run --no-sync --with dist/*.whl xvfb-run -a bin/screenshots.sh screenshots
+          uv run --isolated --no-project --with dist/*.whl --with wagtail==8.1.1 xvfb-run -a bin/screenshots.sh screenshots
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: matrix.python == '3.14'
         with:

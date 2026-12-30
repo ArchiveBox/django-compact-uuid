@@ -5,7 +5,7 @@ out=$(realpath "$1")
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 cd "$work"
-django-admin startproject library
+wagtail start library
 cd library
 uv run python manage.py migrate --no-input -v 0
 cat > "$work/bashrc" <<'RC'
@@ -37,7 +37,7 @@ window=$(xdotool search --sync --onlyvisible --pid "$term" | head -1)
 xdotool windowfocus "$window"
 send 'uv run python manage.py shell -v 0'
 wait_for '>>>'
-send 'from django_compact_uuid import CompactUUIDField, compact_uuid, uuid7'
+send 'from django_compact_uuid import compact_uuid, uuid7'
 send 'token = uuid7()'
 send 'str(token)'
 send 'token.version'
@@ -45,17 +45,24 @@ send 'compact_uuid(str(token))'
 wait_for "CompactUUID('"
 import -window "$window" "$out/uuid7.png"
 xdotool key ctrl+l
-send 'from django.db.models import Value'
-send 'qs = Permission.objects.filter(codename="view_user")'
-send 'rows = qs.annotate(token=Value(token, output_field=CompactUUIDField()))'
-send 'suffix = str(token)[-12:]'
-send 'suffix'
-send 'match = rows.get(token__suffix=suffix)'
-send 'match.name'
-wait_for 'Can view user'
-send 'str(match.token)'
-send 'match.token == token'
+# Wagtail installs a real home page with a UUID shared by its translations.
+send 'from wagtail.models import Page, Site'
+send 'home = Site.objects.get(is_default_site=True).root_page'
+send 'home.title'
+send 'home.translation_key'
+send 'key = compact_uuid(home.translation_key)'
+send 'str(key)'
+send 'key == home.translation_key'
 wait_for 'True'
+import -window "$window" "$out/home.png"
+xdotool key ctrl+l
+send 'suffix = str(key)[-12:]'
+send 'suffix'
+send 'pages = Page.objects.filter(translation_key__suffix=suffix)'
+send 'list(pages.values_list("title", "url_path"))'
+wait_for '/home/'
+send 'pages.get(pk=home.pk).slug'
+wait_for "'home'"
 import -window "$window" "$out/suffix.png"
 send 'exit()'
 send 'exit'
