@@ -51,3 +51,38 @@ Invoice.objects.filter(id__suffix=suffix)
 ![Finding Home at /home/ from the last 12 digits of its translation key](docs/images/suffix.png)
 
 [Django UUIDField](https://docs.djangoproject.com/en/5.2/ref/models/fields/#uuidfield) · uuid7 ([PyPI](https://pypi.org/project/uuid7/), [GitHub](https://github.com/stevesimmons/uuid7))
+
+## API Reference
+
+[`compact_uuid`](#compact_uuid) · [`CompactUUIDField`](#compactuuidfield) · [`uuid7`](#uuid7)
+
+### `compact_uuid`
+
+[`from django_compact_uuid import compact_uuid`](django_compact_uuid/__init__.py#L31)
+
+Use when reading a UUID from text or converting an existing UUID.
+
+Returns a `CompactUUID` that prints without hyphens. Accepts hyphenated or compact text and preserves
+`None`.
+
+`compact_uuid(value: uuid.UUID | str | None) -> CompactUUID | None`
+
+### `CompactUUIDField`
+
+[`from django_compact_uuid import CompactUUIDField`](django_compact_uuid/__init__.py#L48)
+
+Declare this field on a Django model to read UUIDs as `CompactUUID` values.
+
+They print as 32 lowercase hexadecimal digits without hyphens. Migrations use Django’s built-in
+`UUIDField`. Use `__suffix` to search by the final 12 digits on SQLite or PostgreSQL.
+
+### `uuid7`
+
+[`from django_compact_uuid import uuid7`](django_compact_uuid/__init__.py#L84)
+
+Generate a time-ordered UUIDv7.
+
+Use `default=uuid7` on a model field so Django generates a fresh ID for each new instance. Python 3.14
+and later use RFC 9562. Earlier versions use a draft timestamp layout.
+
+`uuid7() -> CompactUUID`

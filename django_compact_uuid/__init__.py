@@ -14,6 +14,8 @@ else:
 
 
 class CompactUUID(uuid.UUID):
+    # A Python UUID whose string form is 32 lowercase hexadecimal digits without hyphens.
+
     def __str__(self) -> str:
         return self.hex
 
@@ -27,6 +29,11 @@ def compact_uuid(value: None) -> None: ...
 
 
 def compact_uuid(value: uuid.UUID | str | None) -> CompactUUID | None:
+    """Use when reading a UUID from text or converting an existing UUID.
+
+    Returns a `CompactUUID` that prints without hyphens. Accepts hyphenated or compact text and preserves
+    `None`.
+    """
     if value is None:
         return None
     if isinstance(value, CompactUUID):
@@ -39,6 +46,12 @@ def compact_uuid(value: uuid.UUID | str | None) -> CompactUUID | None:
 
 
 class CompactUUIDField(models.UUIDField):
+    """Declare this field on a Django model to read UUIDs as `CompactUUID` values.
+
+    They print as 32 lowercase hexadecimal digits without hyphens. Migrations use Django’s built-in
+    `UUIDField`. Use `__suffix` to search by the final 12 digits on SQLite or PostgreSQL.
+    """
+
     def to_python(self, value):
         if value is None or isinstance(value, CompactUUID):
             return value
@@ -54,7 +67,7 @@ class CompactUUIDField(models.UUIDField):
 
 @models.UUIDField.register_lookup
 class UUIDSuffix(models.Transform):
-    """Indexable 12-character suffix for both native and text UUID storage."""
+    # Indexable 12-character suffix for both native and text UUID storage.
 
     lookup_name = "suffix"
 
@@ -69,6 +82,11 @@ class UUIDSuffix(models.Transform):
 
 
 def uuid7() -> CompactUUID:
+    """Generate a time-ordered UUIDv7.
+
+    Use `default=uuid7` on a model field so Django generates a fresh ID for each new instance. Python 3.14
+    and later use RFC 9562. Earlier versions use a draft timestamp layout.
+    """
     value = compact_uuid(_UUID7_GENERATOR())
     assert value is not None
     return value
