@@ -1,4 +1,11 @@
-"""UUID7 compatibility layer."""
+"""### `__suffix`
+
+Use `Invoice.objects.filter(id__suffix=suffix)` when someone gives you only the last 12
+hexadecimal digits of an invoice ID. Importing `django_compact_uuid` registers the
+[lookup](django_compact_uuid/__init__.py) on all Django UUID fields in the current process.
+SQLite and PostgreSQL compare the final digits of the stored UUID. The query can return
+multiple invoices because two IDs can share a suffix.
+"""
 
 import sys
 import uuid

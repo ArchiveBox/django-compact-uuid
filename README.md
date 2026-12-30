@@ -54,11 +54,19 @@ Invoice.objects.filter(id__suffix=suffix)
 
 ## API Reference
 
-[`compact_uuid`](#compact_uuid) · [`CompactUUIDField`](#compactuuidfield) · [`uuid7`](#uuid7)
+[`__suffix`](#__suffix) · [`compact_uuid`](#compact_uuid) · [`CompactUUIDField`](#compactuuidfield) · [`uuid7`](#uuid7)
+
+### `__suffix`
+
+Use `Invoice.objects.filter(id__suffix=suffix)` when someone gives you only the last 12
+hexadecimal digits of an invoice ID. Importing `django_compact_uuid` registers the
+[lookup](django_compact_uuid/__init__.py) on all Django UUID fields in the current process.
+SQLite and PostgreSQL compare the final digits of the stored UUID. The query can return
+multiple invoices because two IDs can share a suffix.
 
 ### `compact_uuid`
 
-[`from django_compact_uuid import compact_uuid`](django_compact_uuid/__init__.py#L31)
+[`from django_compact_uuid import compact_uuid`](django_compact_uuid/__init__.py#L38)
 
 Use when reading a UUID from text or converting an existing UUID.
 
@@ -69,7 +77,7 @@ Returns a `CompactUUID` that prints without hyphens. Accepts hyphenated or compa
 
 ### `CompactUUIDField`
 
-[`from django_compact_uuid import CompactUUIDField`](django_compact_uuid/__init__.py#L48)
+[`from django_compact_uuid import CompactUUIDField`](django_compact_uuid/__init__.py#L55)
 
 Declare this field on a Django model to read UUIDs as `CompactUUID` values.
 
@@ -78,7 +86,7 @@ They print as 32 lowercase hexadecimal digits without hyphens. Migrations use Dj
 
 ### `uuid7`
 
-[`from django_compact_uuid import uuid7`](django_compact_uuid/__init__.py#L84)
+[`from django_compact_uuid import uuid7`](django_compact_uuid/__init__.py#L91)
 
 Generate a time-ordered UUIDv7.
 
