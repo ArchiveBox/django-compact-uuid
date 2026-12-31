@@ -4,7 +4,11 @@
 ![Django 5.2+](https://img.shields.io/badge/Django-5.2%2B-0C4B33?logo=django&logoColor=white)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-306998?logo=python&logoColor=white)
 
-🔑 Generate **UUIDv7** primary keys for Django models and display them as 32 hexadecimal digits without hyphens. UUIDv7 puts the timestamp first, so IDs sort by time and still work with Django’s `UUIDField`.
+🔑 **Generate time-ordered [UUIDv7](https://www.rfc-editor.org/rfc/rfc9562.html#section-5.7) IDs for Django models.** Give a record its ID before saving it, then use the same value in database queries, URLs and exports.
+
+- **Sort by creation time.** UUIDv7 starts with a timestamp, so the newest IDs sort together.
+- **Accept both formats.** Read a standard hyphenated UUID from an API and display it as 32 lowercase hexadecimal digits. Both forms identify the same record.
+- **Look up a short reference.** Find matching invoices from the last 12 digits printed on a receipt, even on an existing Django `UUIDField`.
 
 ![Generating a UUIDv7 and checking its version in the Django shell](https://raw.githubusercontent.com/ArchiveBox/django-compact-uuid/main/docs/images/uuid7.png)
 
@@ -14,7 +18,7 @@
 1. **Install**
 
    ```sh
-   uv add git+https://github.com/ArchiveBox/django-compact-uuid.git
+   uv add django-compact-uuid
    ```
 
 2. **`models.py`**
@@ -28,10 +32,18 @@
        id = CompactUUIDField(primary_key=True, default=uuid7, editable=False)
    ```
 
-- **Python 3.14+** · `uuid7()` uses [Python’s RFC 9562 generator](https://docs.python.org/3.14/library/uuid.html#uuid.uuid7).
-- **Python 3.11–3.13** · [uuid7](https://pypi.org/project/uuid7/) uses an earlier draft timestamp layout. IDs from the two generators can sort out of chronological order when mixed.
-- `compact_uuid(value)` accepts a UUID or a string with or without hyphens.
-- Django records `CompactUUIDField` as its built-in `UUIDField` in migrations.
+3. **Django shell** · after migrating the model, check the reference before saving
+
+   ```python
+   from uuid import UUID
+   from django_compact_uuid import compact_uuid
+
+   invoice = Invoice()
+   reference = str(invoice.pk)
+   assert len(reference) == 32
+   assert compact_uuid(str(UUID(reference))) == invoice.pk
+   invoice.save()
+   ```
 
 ```mermaid
 flowchart LR
@@ -42,15 +54,16 @@ flowchart LR
 
 ![A UUID displayed with and without hyphens compares equal](https://raw.githubusercontent.com/ArchiveBox/django-compact-uuid/main/docs/images/home.png)
 
-On SQLite and PostgreSQL, importing the package adds the `__suffix` lookup to all Django UUID fields. It matches the final 12 hexadecimal digits. Multiple records can share a suffix.
+The same conversion works on existing fields, such as a Wagtail page’s translation key. On SQLite and PostgreSQL, a support agent can use the last 12 digits to find matching records.
 
 ```python
-Invoice.objects.filter(id__suffix=suffix)
+short_reference = reference[-12:]
+matches = Invoice.objects.filter(id__suffix=short_reference)
 ```
 
 ![Finding Home at /home/ from the last 12 digits of its translation key](https://raw.githubusercontent.com/ArchiveBox/django-compact-uuid/main/docs/images/suffix.png)
 
-[Django UUIDField](https://docs.djangoproject.com/en/5.2/ref/models/fields/#uuidfield) · uuid7 ([PyPI](https://pypi.org/project/uuid7/), [GitHub](https://github.com/stevesimmons/uuid7))
+[ArchiveBox models](https://github.com/ArchiveBox/ArchiveBox/blob/dev/archivebox/base_models/models.py) · [Django UUIDField](https://docs.djangoproject.com/en/5.2/ref/models/fields/#uuidfield) · uuid7 ([PyPI](https://pypi.org/project/uuid7/), [GitHub](https://github.com/stevesimmons/uuid7))
 
 ## API Reference
 
@@ -58,11 +71,11 @@ Invoice.objects.filter(id__suffix=suffix)
 
 ### `__suffix`
 
-Use `Invoice.objects.filter(id__suffix=suffix)` when someone gives you only the last 12
-hexadecimal digits of an invoice ID. Importing `django_compact_uuid` registers the
-[lookup](https://github.com/ArchiveBox/django-compact-uuid/blob/main/django_compact_uuid/__init__.py) on all Django UUID fields in the current process.
-SQLite and PostgreSQL compare the final digits of the stored UUID. The query can return
-multiple invoices because two IDs can share a suffix.
+Importing `django_compact_uuid` registers [`__suffix`](https://github.com/ArchiveBox/django-compact-uuid/blob/main/django_compact_uuid/__init__.py) on Django UUID fields. Use it in a filter or select just the short reference for a report.
+
+```python
+Invoice.objects.values_list("id__suffix", flat=True)
+```
 
 ### `compact_uuid`
 
@@ -88,9 +101,8 @@ They print as 32 lowercase hexadecimal digits without hyphens. Migrations use Dj
 
 [`from django_compact_uuid import uuid7`](https://github.com/ArchiveBox/django-compact-uuid/blob/main/django_compact_uuid/__init__.py#L91)
 
-Generate a time-ordered UUIDv7.
+Use `default=uuid7` to generate a fresh value for each new model instance.
 
-Use `default=uuid7` on a model field so Django generates a fresh ID for each new instance. Python 3.14
-and later use RFC 9562. Earlier versions use a draft timestamp layout.
-
-`uuid7() -> CompactUUID`
+- **Python 3.14+** · [`uuid.uuid7()`](https://docs.python.org/3.14/library/uuid.html#uuid.uuid7) follows [RFC 9562 §5.7](https://www.rfc-editor.org/rfc/rfc9562.html#section-5.7).
+- **Python 3.11–3.13** · [uuid7](https://pypi.org/project/uuid7/) uses the earlier draft timestamp layout.
+- **Records from both layouts** · order by a shared creation date field for chronological reports.
