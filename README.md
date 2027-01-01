@@ -4,11 +4,11 @@
 ![Django 5.2+](https://img.shields.io/badge/Django-5.2%2B-0C4B33?logo=django&logoColor=white)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-306998?logo=python&logoColor=white)
 
-🔑 **Generate time-ordered [UUIDv7](https://www.rfc-editor.org/rfc/rfc9562.html#section-5.7) IDs for Django models.** Give a record its ID before saving it, then use the same value in database queries, URLs and exports.
+🔑 **Give Django records compact [UUIDv7](https://www.rfc-editor.org/rfc/rfc9562.html#section-5.7) identifiers that sort by creation time.**
 
-- **Sort by creation time.** UUIDv7 starts with a timestamp, so the newest IDs sort together.
-- **Accept both formats.** Read a standard hyphenated UUID from an API and display it as 32 lowercase hexadecimal digits. Both forms identify the same record.
-- **Look up a short reference.** Find matching invoices from the last 12 digits printed on a receipt, even on an existing Django `UUIDField`.
+- Generate IDs before saving records.
+- Accept standard UUIDs and display them without hyphens.
+- Look up records by the last 12 characters of an ID.
 
 ![Generating a UUIDv7 and checking its version in the Django shell](https://raw.githubusercontent.com/ArchiveBox/django-compact-uuid/main/docs/images/uuid7.png)
 
@@ -54,7 +54,7 @@ flowchart LR
 
 ![A UUID displayed with and without hyphens compares equal](https://raw.githubusercontent.com/ArchiveBox/django-compact-uuid/main/docs/images/home.png)
 
-The same conversion works on existing fields, such as a Wagtail page’s translation key. On SQLite and PostgreSQL, a support agent can use the last 12 digits to find matching records.
+On SQLite and PostgreSQL, `__suffix` finds records by the last 12 characters of a UUID.
 
 ```python
 short_reference = reference[-12:]
