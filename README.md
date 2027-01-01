@@ -81,7 +81,7 @@ Invoice.objects.values_list("id__suffix", flat=True)
 
 [`from django_compact_uuid import CompactUUID`](https://github.com/ArchiveBox/django-compact-uuid/blob/main/django_compact_uuid/__init__.py#L23)
 
-```text
+```python
 class CompactUUID(uuid.UUID): ...
 ```
 
@@ -91,7 +91,11 @@ A UUID that prints as 32 lowercase hexadecimal digits. Use [`compact_uuid()`](#c
 
 [`from django_compact_uuid import compact_uuid`](https://github.com/ArchiveBox/django-compact-uuid/blob/main/django_compact_uuid/__init__.py#L38)
 
-```text
+```python
+@overload
+def compact_uuid(value: uuid.UUID | str) -> CompactUUID: ...
+@overload
+def compact_uuid(value: None) -> None: ...
 def compact_uuid(value: uuid.UUID | str | None) -> CompactUUID | None: ...
 ```
 
@@ -104,10 +108,12 @@ Returns a [`CompactUUID`](#compactuuid) that prints without hyphens. Accepts hyp
 
 [`from django_compact_uuid import CompactUUIDField`](https://github.com/ArchiveBox/django-compact-uuid/blob/main/django_compact_uuid/__init__.py#L55)
 
-```text
+```python
 class CompactUUIDField(models.UUIDField):
     def to_python(self, value): ...
+
     def from_db_value(self, value, expression, connection): ...
+
     def deconstruct(self): ...
 ```
 
@@ -120,7 +126,7 @@ They print as 32 lowercase hexadecimal digits without hyphens. Migrations use Dj
 
 [`from django_compact_uuid import uuid7`](https://github.com/ArchiveBox/django-compact-uuid/blob/main/django_compact_uuid/__init__.py#L91)
 
-```text
+```python
 def uuid7() -> CompactUUID: ...
 ```
 
