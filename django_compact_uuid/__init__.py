@@ -1,10 +1,10 @@
 """### `__suffix`
 
-Use `Invoice.objects.filter(id__suffix=suffix)` when someone gives you only the last 12
-hexadecimal digits of an invoice ID. Importing `django_compact_uuid` registers the
-[lookup](django_compact_uuid/__init__.py) on all Django UUID fields in the current process.
-SQLite and PostgreSQL compare the final digits of the stored UUID. The query can return
-multiple invoices because two IDs can share a suffix.
+Importing `django_compact_uuid` registers [`__suffix`](django_compact_uuid/__init__.py) on Django UUID fields. Use it in a filter or select just the short reference for a report.
+
+```python
+Invoice.objects.values_list("id__suffix", flat=True)
+```
 """
 
 import sys
@@ -21,7 +21,7 @@ else:
 
 
 class CompactUUID(uuid.UUID):
-    # A Python UUID whose string form is 32 lowercase hexadecimal digits without hyphens.
+    """A UUID that prints as 32 lowercase hexadecimal digits. Use `compact_uuid()` to convert text or an existing UUID."""
 
     def __str__(self) -> str:
         return self.hex
@@ -89,10 +89,11 @@ class UUIDSuffix(models.Transform):
 
 
 def uuid7() -> CompactUUID:
-    """Generate a time-ordered UUIDv7.
+    """Use `default=uuid7` to generate a fresh value for each new model instance.
 
-    Use `default=uuid7` on a model field so Django generates a fresh ID for each new instance. Python 3.14
-    and later use RFC 9562. Earlier versions use a draft timestamp layout.
+    - **Python 3.14+** · [`uuid.uuid7()`](https://docs.python.org/3.14/library/uuid.html#uuid.uuid7) follows [RFC 9562 §5.7](https://www.rfc-editor.org/rfc/rfc9562.html#section-5.7).
+    - **Python 3.11–3.13** · [uuid7](https://pypi.org/project/uuid7/) uses the earlier draft timestamp layout.
+    - **Records from both layouts** · order by a shared creation date field for chronological reports.
     """
     value = compact_uuid(_UUID7_GENERATOR())
     assert value is not None

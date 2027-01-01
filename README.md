@@ -67,7 +67,7 @@ matches = Invoice.objects.filter(id__suffix=short_reference)
 
 ## API Reference
 
-[`__suffix`](#__suffix) · [`compact_uuid`](#compact_uuid) · [`CompactUUIDField`](#compactuuidfield) · [`uuid7`](#uuid7)
+[`__suffix`](#__suffix) · [`CompactUUID`](#compactuuid) · [`compact_uuid`](#compact_uuid) · [`CompactUUIDField`](#compactuuidfield) · [`uuid7`](#uuid7)
 
 ### `__suffix`
 
@@ -77,13 +77,19 @@ Importing `django_compact_uuid` registers [`__suffix`](https://github.com/Archiv
 Invoice.objects.values_list("id__suffix", flat=True)
 ```
 
+### `CompactUUID`
+
+[`from django_compact_uuid import CompactUUID`](https://github.com/ArchiveBox/django-compact-uuid/blob/main/django_compact_uuid/__init__.py#L23)
+
+A UUID that prints as 32 lowercase hexadecimal digits. Use [`compact_uuid()`](#compact_uuid) to convert text or an existing UUID.
+
 ### `compact_uuid`
 
 [`from django_compact_uuid import compact_uuid`](https://github.com/ArchiveBox/django-compact-uuid/blob/main/django_compact_uuid/__init__.py#L38)
 
 Use when reading a UUID from text or converting an existing UUID.
 
-Returns a `CompactUUID` that prints without hyphens. Accepts hyphenated or compact text and preserves
+Returns a [`CompactUUID`](#compactuuid) that prints without hyphens. Accepts hyphenated or compact text and preserves
 `None`.
 
 `compact_uuid(value: uuid.UUID | str | None) -> CompactUUID | None`
@@ -92,7 +98,7 @@ Returns a `CompactUUID` that prints without hyphens. Accepts hyphenated or compa
 
 [`from django_compact_uuid import CompactUUIDField`](https://github.com/ArchiveBox/django-compact-uuid/blob/main/django_compact_uuid/__init__.py#L55)
 
-Declare this field on a Django model to read UUIDs as `CompactUUID` values.
+Declare this field on a Django model to read UUIDs as [`CompactUUID`](#compactuuid) values.
 
 They print as 32 lowercase hexadecimal digits without hyphens. Migrations use Django’s built-in
 `UUIDField`. Use `__suffix` to search by the final 12 digits on SQLite or PostgreSQL.
@@ -106,3 +112,5 @@ Use `default=uuid7` to generate a fresh value for each new model instance.
 - **Python 3.14+** · [`uuid.uuid7()`](https://docs.python.org/3.14/library/uuid.html#uuid.uuid7) follows [RFC 9562 §5.7](https://www.rfc-editor.org/rfc/rfc9562.html#section-5.7).
 - **Python 3.11–3.13** · [uuid7](https://pypi.org/project/uuid7/) uses the earlier draft timestamp layout.
 - **Records from both layouts** · order by a shared creation date field for chronological reports.
+
+`uuid7() -> CompactUUID`
