@@ -81,22 +81,35 @@ Invoice.objects.values_list("id__suffix", flat=True)
 
 [`from django_compact_uuid import CompactUUID`](https://github.com/ArchiveBox/django-compact-uuid/blob/main/django_compact_uuid/__init__.py#L23)
 
+```text
+class CompactUUID(uuid.UUID): ...
+```
+
 A UUID that prints as 32 lowercase hexadecimal digits. Use [`compact_uuid()`](#compact_uuid) to convert text or an existing UUID.
 
 ### `compact_uuid`
 
 [`from django_compact_uuid import compact_uuid`](https://github.com/ArchiveBox/django-compact-uuid/blob/main/django_compact_uuid/__init__.py#L38)
 
+```text
+def compact_uuid(value: uuid.UUID | str | None) -> CompactUUID | None: ...
+```
+
 Use when reading a UUID from text or converting an existing UUID.
 
 Returns a [`CompactUUID`](#compactuuid) that prints without hyphens. Accepts hyphenated or compact text and preserves
 `None`.
 
-`compact_uuid(value: uuid.UUID | str | None) -> CompactUUID | None`
-
 ### `CompactUUIDField`
 
 [`from django_compact_uuid import CompactUUIDField`](https://github.com/ArchiveBox/django-compact-uuid/blob/main/django_compact_uuid/__init__.py#L55)
+
+```text
+class CompactUUIDField(models.UUIDField):
+    def to_python(self, value): ...
+    def from_db_value(self, value, expression, connection): ...
+    def deconstruct(self): ...
+```
 
 Declare this field on a Django model to read UUIDs as [`CompactUUID`](#compactuuid) values.
 
@@ -107,10 +120,12 @@ They print as 32 lowercase hexadecimal digits without hyphens. Migrations use Dj
 
 [`from django_compact_uuid import uuid7`](https://github.com/ArchiveBox/django-compact-uuid/blob/main/django_compact_uuid/__init__.py#L91)
 
+```text
+def uuid7() -> CompactUUID: ...
+```
+
 Use `default=uuid7` to generate a fresh value for each new model instance.
 
 - **Python 3.14+** · [`uuid.uuid7()`](https://docs.python.org/3.14/library/uuid.html#uuid.uuid7) follows [RFC 9562 §5.7](https://www.rfc-editor.org/rfc/rfc9562.html#section-5.7).
 - **Python 3.11–3.13** · [uuid7](https://pypi.org/project/uuid7/) uses the earlier draft timestamp layout.
 - **Records from both layouts** · order by a shared creation date field for chronological reports.
-
-`uuid7() -> CompactUUID`
